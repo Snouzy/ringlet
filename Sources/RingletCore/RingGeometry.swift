@@ -5,7 +5,7 @@ import Foundation
 /// Chaque secteur a son angle (son heure) ; on choisit par la direction, entre la zone morte et le bord de l'anneau.
 /// Au-delà du bord, rien n'est visé : relâcher là annule, comme sur la croix.
 public struct RingGeometry: Sendable, Equatable {
-    /// Un secteur : son angle (celui de l'icône et de l'heure choisie) et ses bornes, en degrés.
+    /// Un secteur : son angle (celui de l'heure choisie) et ses bornes, en degrés.
     public struct Sector: Sendable, Equatable {
         public var mid: Double
         public var start: Double
@@ -56,6 +56,10 @@ public struct RingGeometry: Sendable, Equatable {
     public func isAiming(dx: Double, dy: Double) -> Bool { (dx * dx + dy * dy).squareRoot() >= deadZone }
 
     public func centerAngle(of index: Int) -> Double { sectors[index].mid }
+
+    /// Angle de l'icône : la bissectrice du secteur, à égale distance de ses deux bords. Elle diffère de l'angle de
+    /// l'action quand les voisines ne sont pas à la même distance de part et d'autre.
+    public func iconAngle(of index: Int) -> Double { (sectors[index].start + sectors[index].end) / 2 }
 
     public func bounds(of index: Int) -> (start: Double, end: Double) { (sectors[index].start, sectors[index].end) }
 

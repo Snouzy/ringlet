@@ -144,7 +144,7 @@ private struct RingFaceContent: View {
     }
 
     private func icon(_ action: FileAction, index: Int) -> some View {
-        let mid = geometry.centerAngle(of: index) * .pi / 180
+        let mid = geometry.iconAngle(of: index) * .pi / 180
         let radius = (inner + outer) / 2 + (isGlass ? 2 : -3)
         let isHot = hotIndex == index
         return Group {

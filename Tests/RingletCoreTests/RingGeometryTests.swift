@@ -82,3 +82,19 @@ import Testing
     #expect(equal == angled)
     #expect(equal.bounds(of: 1) == (start: -45, end: 45))
 }
+
+@Test func iconSitsOnTheBisectorOfItsSector() {
+    // La disposition qui décalait les icônes : quatre actions écartées de 72° autour de celle du haut.
+    let ring = RingGeometry(angles: [-90, -18, 90, 198], radius: 114, deadZone: 16)
+    #expect(ring.iconAngle(of: 0) == -90)
+    #expect(ring.iconAngle(of: 1) == -9)
+    #expect(ring.iconAngle(of: 2) == 90)
+    #expect(ring.iconAngle(of: 3) == 189)
+    for index in 0..<ring.count {
+        let (start, end) = ring.bounds(of: index)
+        #expect(ring.iconAngle(of: index) - start == end - ring.iconAngle(of: index))
+    }
+    // Secteurs égaux et anneau à une seule action : la bissectrice est l'angle de l'action.
+    #expect(RingGeometry(count: 5, radius: 114, deadZone: 16).iconAngle(of: 2) == RingGeometry(count: 5, radius: 114, deadZone: 16).centerAngle(of: 2))
+    #expect(RingGeometry(angles: [30], radius: 114, deadZone: 16).iconAngle(of: 0) == 30)
+}
