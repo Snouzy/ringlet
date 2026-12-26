@@ -43,7 +43,7 @@ struct RingletApp: App {
         mouse.buttonWantedOutsideFinder = { [weak self] in
             guard let self else { return false }
             let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-            return prefs.pasteInTextsRing || !SnippetCatalog.snippets(prefs.snippets, forApp: app).isEmpty
+            return prefs.pasteInTextsRing || !CommandCatalog.actions(for: prefs.commands).isEmpty || !SnippetCatalog.snippets(prefs.snippets, forApp: app).isEmpty
         }
         services.onRun = { [weak self] kind, urls in self?.ring.run(kind, on: urls) }
         NSApp.servicesProvider = services
@@ -83,6 +83,7 @@ struct RingletApp: App {
         ring.editor = prefs.editor
         ring.snippets = prefs.snippets
         ring.pasteInTextsRing = prefs.pasteInTextsRing
+        ring.commands = prefs.commands
         ring.fileHours = prefs.resolvedFileHours
         ring.textHours = prefs.resolvedTextHours
     }

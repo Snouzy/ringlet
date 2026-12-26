@@ -47,6 +47,7 @@ enum RingTarget: Equatable {
     var editor = AppChoice(bundleID: "com.microsoft.VSCode")
     var snippets: [TextSnippet] = []
     var pasteInTextsRing = false
+    var commands: [CustomCommand] = []
     /// Heure de chaque action (réglages), pour l'anneau du Finder et pour celui des textes.
     var fileHours = RingHours.fileDefaults
     var textHours = RingHours.textDefaults
@@ -121,10 +122,10 @@ enum RingTarget: Equatable {
     }
 
     private func resolve(_ context: TriggerContext) -> Result<RingTarget, FinderScript.Failure> {
-        // Hors du Finder (et de Ringlet), l'anneau montre les textes de l'app au premier plan, s'il y en a.
+        // Hors du Finder (et de Ringlet), l'anneau montre les textes de l'app au premier plan et les commandes, s'il y en a.
         if context == .selection, let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
            app != "com.apple.finder", app != Bundle.main.bundleIdentifier,
-           !SnippetCatalog.snippets(snippets, forApp: app).isEmpty {
+           !SnippetCatalog.snippets(snippets, forApp: app).isEmpty || !CommandCatalog.actions(for: commands).isEmpty {
             return .success(.app(app))
         }
         switch context {
@@ -161,6 +162,7 @@ enum RingTarget: Equatable {
         case .app(let app):
             actions = SnippetCatalog.actions(for: SnippetCatalog.snippets(snippets, forApp: app), paste: pasteInTextsRing)
         }
+        actions += CommandCatalog.actions(for: commands)
         copiedPath = readCopiedPath()
         if let copied = copiedPath {
             actions.append(ClipboardPath.action(for: copied.url, opensFolder: copied.reveal == .openFolder))
@@ -267,16 +269,38 @@ enum RingTarget: Equatable {
         let action = model.actions[hot], center = model.center
         close()
         if let snippet = action.snippet { return type(snippet, messageAt: center) }
+        if let command = action.command { return run(command, messageAt: center) }
         perform(action.kind, on: target, messageAt: center)
     }
 
-    private func perform(_ kind: ActionKind, on target: RingTarget, messageAt center: CGPoint) {
-        let urls: [URL]
+    /// Fichiers visés par l'anneau ouvert ; le dossier pour l'anneau du dossier, rien hors du Finder.
+    private static func urls(of target: RingTarget) -> [URL] {
         switch target {
-        case .files(let files): urls = files
-        case .folder(let folder, _): urls = [folder]
-        case .app: urls = []
+        case .files(let files): files
+        case .folder(let folder, _): [folder]
+        case .app: []
         }
+    }
+
+    /// La bulle montre ce que répond la commande ; une roue d'abord si elle dure, pas plus de dix secondes.
+    private func run(_ command: CustomCommand, messageAt center: CGPoint) {
+        let urls = Self.urls(of: target)
+        // Un anneau rouvert entre-temps garde sa place : pas de bulle par-dessus.
+        let waiting = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(0.3))
+            guard let self, !Task.isCancelled, !self.isOpen else { return }
+            self.showMessage(command.label, isError: false, at: center, duration: 10, busy: true)
+        }
+        Task { [weak self] in
+            let outcome = await CommandRunner.run(command, on: urls)
+            waiting.cancel()
+            guard let self, !self.isOpen else { return }
+            self.showMessage(outcome.text, isError: outcome.failed, at: center, duration: outcome.failed ? 3 : 1.6)
+        }
+    }
+
+    private func perform(_ kind: ActionKind, on target: RingTarget, messageAt center: CGPoint) {
+        let urls = Self.urls(of: target)
         switch kind {
         case .copyPath:
             NSPasteboard.general.clearContents()
@@ -408,8 +432,9 @@ enum RingTarget: Equatable {
         panel.orderOut(nil)
     }
 
-    /// Bulle sous le curseur. `busy` : action longue, la bulle reste jusqu'au message suivant.
-    private func showMessage(_ text: String, isError: Bool, at point: CGPoint, duration: Double = 1.6, busy: Bool = false) {
+    /// Bulle sous le curseur, le temps de `duration`. `busy` : action longue, une roue ; sans `duration`, la bulle reste
+    /// jusqu'au message suivant.
+    private func showMessage(_ text: String, isError: Bool, at point: CGPoint, duration: Double? = nil, busy: Bool = false) {
         withAnimation(.easeOut(duration: 0.15)) {
             model.message = text
             model.messageIsError = isError
@@ -419,9 +444,9 @@ enum RingTarget: Equatable {
         panel.ignoresMouseEvents = true
         panel.orderFrontRegardless()
         hideTask?.cancel()
-        guard !busy else { return }
+        guard duration != nil || !busy else { return }
         hideTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(duration))
+            try? await Task.sleep(for: .seconds(duration ?? 1.6))
             guard let self, !Task.isCancelled, !self.isOpen else { return }
             self.model.message = nil
             self.panel.orderOut(nil)

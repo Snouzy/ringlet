@@ -21,6 +21,22 @@
         }
       }
     },
+    "%@ failed (code %lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ failed (code %2$lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a échoué (code %lld)"
+          }
+        }
+      }
+    },
     "%@ has no audio": {
       "localizations": {
         "fr": {
@@ -57,6 +73,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, %lld h"
+          }
+        }
+      }
+    },
+    "%@: done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : fait"
           }
         }
       }
@@ -152,6 +178,16 @@
         }
       }
     },
+    "A slice of your own in every ring: Ringlet runs the command and shows its answer in a bubble. In the Finder, \"$@\" stands for the selected files.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tranche à toi dans chaque anneau : Ringlet lance la commande et montre sa réponse dans une bulle. Dans le Finder, \"$@\" désigne les fichiers choisis."
+          }
+        }
+      }
+    },
     "Accessibility": {
       "localizations": {
         "fr": {
@@ -168,6 +204,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actions"
+          }
+        }
+      }
+    },
+    "Add a command": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une commande"
           }
         }
       }
@@ -372,6 +418,26 @@
         }
       }
     },
+    "Command": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commande"
+          }
+        }
+      }
+    },
+    "Commands": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commandes"
+          }
+        }
+      }
+    },
     "Convert to JPG": {
       "localizations": {
         "fr": {
@@ -468,6 +534,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Délai avant l'anneau"
+          }
+        }
+      }
+    },
+    "Delete this command": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette commande"
           }
         }
       }
@@ -672,12 +748,32 @@
         }
       }
     },
+    "Icon": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône"
+          }
+        }
+      }
+    },
     "JPG quality": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Qualité des JPG"
+          }
+        }
+      }
+    },
+    "Keep awake": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester éveillé"
           }
         }
       }
@@ -748,6 +844,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Souris"
+          }
+        }
+      }
+    },
+    "Move it on the dial in Actions, once for the Finder and once for the other apps.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa place se change sur le cadran, dans Actions : une fois pour le Finder, une fois pour les autres apps."
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
           }
         }
       }
@@ -1330,6 +1446,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Déclencheurs"
+          }
+        }
+      }
+    },
+    "Try": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer"
           }
         }
       }

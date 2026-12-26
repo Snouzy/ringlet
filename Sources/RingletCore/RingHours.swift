@@ -20,8 +20,16 @@ public enum RingHours {
         ActionKind.openEditor.rawValue: 8, ActionKind.openTerminal.rawValue: 9, ActionKind.revealCopiedPath.rawValue: 10,
     ]
 
-    /// Anneau des textes : « Coller » en haut, le chemin copié à 11 h ; les textes sans heure se répartissent.
-    public static let textDefaults: [String: Int] = [ActionKind.paste.rawValue: 0, ActionKind.revealCopiedPath.rawValue: 11]
+    /// Anneau des textes : « Coller » en haut, le chemin copié à 10 h comme dans le Finder ; les textes sans heure se
+    /// répartissent.
+    public static let textDefaults: [String: Int] = [ActionKind.paste.rawValue: 0, ActionKind.revealCopiedPath.rawValue: 10]
+
+    /// Heure d'une nouvelle commande, la même dans les deux anneaux si possible : 11 h, libre par défaut dans les deux,
+    /// sinon la première libre en remontant. nil : plus de place, l'anneau la mettra où il peut.
+    public static func freeHour(in hours: [[String: Int]]) -> Int? {
+        let taken = Set(hours.flatMap(\.values))
+        return (0..<count).reversed().first { !taken.contains($0) }
+    }
 
     /// Les actions avec leur heure, dans le sens horaire. Une action à l'heure choisie ; deux à la même heure,
     /// la seconde (dans l'ordre donné) prend l'heure libre suivante ; celles sans heure vont chacune à l'heure la plus

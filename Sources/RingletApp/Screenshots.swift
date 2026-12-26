@@ -31,6 +31,10 @@ import SwiftUI
                dark: true, to: dir.appendingPathComponent("texts.png"))
         render(SettingsShot(selected: String(localized: "Texts")) { TextsTab(prefs: prefs) },
                size: CGSize(width: SettingsWindow.width, height: 604), dark: true, to: dir.appendingPathComponent("texts-settings.png"))
+        prefs.commands = Self.commands
+        render(SettingsShot(selected: String(localized: "Commands")) { CommandsTab(prefs: prefs) },
+               size: CGSize(width: SettingsWindow.width, height: 604), dark: true, to: dir.appendingPathComponent("commands-settings.png"))
+        prefs.commands = []
         render(SocialCard(actions: photoActions), size: CGSize(width: 1280, height: 640), dark: true,
                to: dir.appendingPathComponent("social.png"))
         exit(0)
@@ -42,6 +46,11 @@ import SwiftUI
         TextSnippet(label: "Explain", text: "Explain that change in two sentences.", pressReturn: true),
         TextSnippet(label: "Stop", text: "Stop, don't change anything yet.", pressReturn: true),
         TextSnippet(label: "Thanks", text: "Thanks, looks good."),
+    ]
+
+    private static let commands = [
+        CustomCommand(name: String(localized: "Keep awake"), symbol: "cup.and.saucer.fill", line: "caffeinate -t 3600 & echo 'Awake for an hour'"),
+        CustomCommand(name: "Backup", symbol: "arrow.triangle.2.circlepath", line: "rsync -a \"$@\" ~/Backup/ && echo \"$# copied\""),
     ]
 
     private static func render(_ view: some View, size: CGSize, dark: Bool, to url: URL) {

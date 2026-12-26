@@ -15,6 +15,7 @@ enum SettingsWindow {
         (String(localized: "Triggers"), "cursorarrow.click.2"),
         (String(localized: "Actions"), "circle.grid.cross"),
         (String(localized: "Texts"), "text.bubble"),
+        (String(localized: "Commands"), "apple.terminal"),
         (String(localized: "Permissions"), "lock.shield"),
     ]
 
@@ -29,12 +30,13 @@ enum SettingsWindow {
             AnyView(TriggersTab(prefs: prefs, shortcutTaken: shortcutTaken, onRecordingShortcut: onRecordingShortcut)),
             AnyView(ActionsTab(prefs: prefs)),
             AnyView(TextsTab(prefs: prefs)),
+            AnyView(CommandsTab(prefs: prefs)),
             AnyView(PermissionsTab()),
         ]
         for (section, view) in zip(sections, views) {
             // Chaque rubrique prend la hauteur de son contenu ; la fenêtre suit quand on change de rubrique.
-            // Les textes, dont la liste n'a pas de fin, défilent dans une hauteur fixe.
-            let sized = section.title == String(localized: "Texts")
+            // Les textes et les commandes, dont la liste s'allonge, défilent dans une hauteur fixe.
+            let sized = [String(localized: "Texts"), String(localized: "Commands")].contains(section.title)
                 ? AnyView(view.frame(width: width, height: 560))
                 : AnyView(view.scrollDisabled(true).fixedSize(horizontal: false, vertical: true).frame(width: width))
             let host = NSHostingController(rootView: sized)
@@ -333,9 +335,10 @@ struct ActionsTab: View {
         switch dial {
         case .files:
             ActionCatalog.everyFileAction(terminal: prefs.terminal.name, editor: prefs.editor.name)
+                + CommandCatalog.actions(for: prefs.commands)
         case .texts:
             SnippetCatalog.actions(for: prefs.snippets.filter { !$0.text.isEmpty }, paste: prefs.pasteInTextsRing)
-                + [ActionCatalog.revealCopiedPath]
+                + CommandCatalog.actions(for: prefs.commands) + [ActionCatalog.revealCopiedPath]
         }
     }
 }

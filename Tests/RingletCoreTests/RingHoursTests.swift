@@ -86,7 +86,7 @@ private func text(_ label: String) -> FileAction {
     let a = TextSnippet(label: "OK, oui vas-y.", text: "OK, oui vas-y."), b = TextSnippet(label: "Tu peux commit et push", text: "Tu peux commit et push")
     var actions = SnippetCatalog.actions(for: [a, b], paste: true)
     actions.append(ActionCatalog.revealCopiedPath)
-    let hours = RingHours.textDefaults.merging([a.id.uuidString: 0, ActionKind.paste.rawValue: 1]) { $1 }
+    let hours = [a.id.uuidString: 0, ActionKind.paste.rawValue: 1, ActionKind.revealCopiedPath.rawValue: 11]
     let laid = RingHours.layout(actions, hours: hours)
     #expect(laid.actions.map(\.shortLabel) == ["OK, oui vas-y.", "Paste", "Tu peux commit et push", "Copied"])
     #expect(laid.angles == [-90, -18, 90, 198])   // le texte choisi reste à midi, Coller et Copié s'écartent de 72°

@@ -20,20 +20,25 @@ public enum ActionKind: String, Sendable, CaseIterable {
     // Anneau des textes (apps autres que le Finder)
     case typeText
     case paste
+    // Tous les anneaux
+    case runCommand
 }
 
 /// Une action de l'anneau : `symbol` (SF Symbol) ou à défaut `shortLabel` dans le secteur, `label` sous l'anneau.
-/// `snippet` : le texte à taper, pour `typeText`.
+/// `snippet` : le texte à taper, pour `typeText` ; `command` : la commande à lancer, pour `runCommand`.
 public struct FileAction: Sendable, Equatable, Identifiable {
     public var kind: ActionKind
     public var shortLabel: String
     public var symbol: String?
     public var label: String
     public var snippet: TextSnippet?
-    public var id: String { snippet.map { $0.id.uuidString } ?? kind.rawValue }
+    public var command: CustomCommand?
+    public var id: String { (snippet?.id ?? command?.id)?.uuidString ?? kind.rawValue }
 
-    public init(kind: ActionKind, shortLabel: String, symbol: String? = nil, label: String, snippet: TextSnippet? = nil) {
-        self.kind = kind; self.shortLabel = shortLabel; self.symbol = symbol; self.label = label; self.snippet = snippet
+    public init(kind: ActionKind, shortLabel: String, symbol: String? = nil, label: String, snippet: TextSnippet? = nil,
+                command: CustomCommand? = nil) {
+        self.kind = kind; self.shortLabel = shortLabel; self.symbol = symbol; self.label = label
+        self.snippet = snippet; self.command = command
     }
 }
 

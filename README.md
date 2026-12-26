@@ -29,7 +29,7 @@ with Apple frameworks only (SwiftUI, ImageIO, AVFoundation).
 | --- | --- | --- |
 | Hold **your shortcut** | Anywhere | None by default: record one in Settings › Triggers. Release on a slice to run it. |
 | Hold the **right mouse button** | Finder | A quick right-click still opens the usual menu. The hold delay is adjustable. |
-| **Middle** or **side** mouse button | In the Finder (file under the cursor), and in apps with texts | Off by default. Elsewhere the click stays a normal click. |
+| **Middle** or **side** mouse button | In the Finder (file under the cursor), and in apps with texts or commands | Off by default. Elsewhere the click stays a normal click. |
 | **Services** menu | Finder right-click | *Convert to JPG / PNG with Ringlet*, no ring needed. |
 
 Then move toward an action and release. Release without aiming and the ring stays open: click a slice, press
@@ -81,6 +81,25 @@ Turn on **Paste (⌘V)** there to get a paste slice in this ring (at 12 o'clock 
 
 <p align="center">
   <img src="docs/images/texts-settings.png" alt="The Texts settings tab: each text with its ring label, Press Return after, and its apps" width="560">
+</p>
+
+## Your own commands
+
+Give a shell command a name and an icon in Settings › Commands, and it becomes a slice in every ring: the Finder's and
+the other apps'. Ringlet runs it without opening a terminal and shows its answer in a bubble (or the error, if it
+fails). In the Finder, `"$@"` stands for the selected files. Up to 4 commands, each on the hour you give it in
+Settings › Actions.
+
+```sh
+caffeinate -t 3600 & echo 'Awake for an hour'
+rsync -a "$@" ~/Backup/ && echo "$# copied"
+```
+
+Commands run with your account's rights, in `zsh`, with `~/.local/bin`, `~/bin` and Homebrew in the `PATH`. Your
+`.zshrc` is not read.
+
+<p align="center">
+  <img src="docs/images/commands-settings.png" alt="The Commands settings tab: each command with its name, icon and a Try button" width="560">
 </p>
 
 ## Two styles
@@ -178,6 +197,7 @@ en anglais sinon.
 - **Après avoir remonté :** « Redescendre » en bas de l'anneau ramène dans le dossier quitté, niveau par niveau, et resélectionne le fichier visé. Il disparaît dès qu'on va ailleurs, comme « Suivant » dans le Finder.
 - **Un chemin dans le presse-papiers :** l'afficher dans le Finder, dans chaque anneau ; le dernier chemin copié reste proposé après avoir copié autre chose. Un dossier s'ouvre ; un fichier (ou une app) est sélectionné dans son dossier, jamais ouvert.
 - **Hors du Finder :** tes textes à toi (« OK, oui vas-y. »), tapés là où est le curseur, avec Entrée si tu veux, dans les apps de ton choix.
+- **Tes commandes :** une commande du terminal, un nom, une icône (Réglages › Commandes), et elle a sa tranche dans tous les anneaux ; sa réponse s'affiche dans une bulle. Dans le Finder, `"$@"` désigne les fichiers sélectionnés.
 
 Deux styles au choix, Verre ou Cadran, avec la couleur et la taille réglables. Les fichiers créés vont à côté des
 originaux, qui ne sont jamais modifiés. Tout reste sur ton Mac.

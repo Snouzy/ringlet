@@ -61,6 +61,8 @@ struct MouseTriggers: Equatable {
     var snippets: [TextSnippet] { didSet { save(); onChange() } }
     /// Tranche « Coller » (⌘V) dans l'anneau hors du Finder.
     var pasteInTextsRing: Bool { didSet { save(); onChange() } }
+    /// Commandes de l'utilisateur, dans tous les anneaux.
+    var commands: [CustomCommand] { didSet { save(); onChange() } }
     /// Heures choisies pour les actions, par identifiant d'action ; ce qui manque garde l'heure par défaut.
     var fileHours: [String: Int] { didSet { save(); onChange() } }
     var textHours: [String: Int] { didSet { save(); onChange() } }
@@ -94,6 +96,7 @@ struct MouseTriggers: Equatable {
             ?? AppChoice.firstInstalled(AppChoice.editors, fallback: "com.microsoft.VSCode")
         snippets = defaults.data(forKey: "snippets").flatMap { try? JSONDecoder().decode([TextSnippet].self, from: $0) } ?? []
         pasteInTextsRing = defaults.bool(forKey: "pasteInTextsRing")
+        commands = defaults.data(forKey: "commands").flatMap { try? JSONDecoder().decode([CustomCommand].self, from: $0) } ?? []
         fileHours = defaults.data(forKey: "fileHours").flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) } ?? [:]
         textHours = defaults.data(forKey: "textHours").flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) } ?? [:]
     }
@@ -115,6 +118,7 @@ struct MouseTriggers: Equatable {
         defaults.set(editor.bundleID, forKey: "editor")
         defaults.set(try? JSONEncoder().encode(snippets), forKey: "snippets")
         defaults.set(pasteInTextsRing, forKey: "pasteInTextsRing")
+        defaults.set(try? JSONEncoder().encode(commands), forKey: "commands")
         defaults.set(try? JSONEncoder().encode(fileHours), forKey: "fileHours")
         defaults.set(try? JSONEncoder().encode(textHours), forKey: "textHours")
     }
@@ -126,6 +130,20 @@ extension Preferences {
     /// Heures effectives : celles par défaut, recouvertes par les choix.
     var resolvedFileHours: [String: Int] { RingHours.fileDefaults.merging(fileHours) { $1 } }
     var resolvedTextHours: [String: Int] { RingHours.textDefaults.merging(textHours) { $1 } }
+
+    /// Une commande de plus, à la même heure dans les deux anneaux : la main apprend une seule direction.
+    func addCommand(_ command: CustomCommand = CustomCommand()) {
+        let both = RingHours.freeHour(in: [resolvedFileHours, resolvedTextHours])
+        fileHours[command.id.uuidString] = both ?? RingHours.freeHour(in: [resolvedFileHours])
+        textHours[command.id.uuidString] = both ?? RingHours.freeHour(in: [resolvedTextHours])
+        commands.append(command)
+    }
+
+    func removeCommand(_ command: CustomCommand) {
+        commands.removeAll { $0.id == command.id }
+        fileHours[command.id.uuidString] = nil
+        textHours[command.id.uuidString] = nil
+    }
 
     var look: RingLook {
         RingLook(style: ringStyle, accent: accent, glassOpacity: glassOpacity, reduceMotion: reduceMotion)
